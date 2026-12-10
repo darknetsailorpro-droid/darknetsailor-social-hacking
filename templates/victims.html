@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="{{ current_lang }}" dir="{{ 'rtl' if is_rtl else 'ltr' }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NASR-SPY — {{ t.nav_victims }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="min-h-screen">
+
+  <!-- Matrix Rain Canvas -->
+  <canvas id="matrixCanvas"></canvas>
+
+  <header class="border-b border-[#30363d] bg-[#0d1117]/80 backdrop-blur-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <div class="w-10 h-10 rounded-xl bg-[#161b22] border border-[#00ff41]/30 flex items-center justify-center font-bold text-[#00ff41] text-lg shadow-[0_0_15px_rgba(0,255,65,0.2)]">N</div>
+        <div>
+          <h1 class="text-lg font-bold text-white tracking-wider">DARKNETSAILOR</h1>
+          <p class="text-[10px] text-[#00ff41] font-mono tracking-widest">{{ t.nav_victims }}</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-4 relative z-10">
+        <a href="/victims/export"
+           class="bg-[#00ff41]/10 hover:bg-[#00ff41]/20 text-[#00ff41] font-semibold border border-[#00ff41]/30
+                  text-sm px-5 py-2 rounded-xl transition-all duration-300">
+          ⬇ {{ t.nav_export }}
+        </a>
+        <a href="/" class="text-sm text-gray-400 hover:text-[#00ff41] transition">{{ t.nav_back }}</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-6 py-10 relative z-10">
+
+    <div class="mb-8 flex items-center justify-between">
+      <p class="text-gray-400 text-sm font-medium">
+        {{ t.victims_count }} <span class="text-[#00ff41] font-bold text-xl ml-2 text-glow">{{ victims|length }}</span>
+      </p>
+    </div>
+
+    {% if victims %}
+    <div class="cyber-card rounded-2xl overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-[#0d1117]/80 text-[#00ff41] border-b border-[#30363d]">
+          <tr>
+            <th class="px-5 py-4 text-{{ 'right' if is_rtl else 'left' }} font-mono text-xs uppercase tracking-wider">#</th>
+            <th class="px-5 py-4 text-{{ 'right' if is_rtl else 'left' }} font-mono text-xs uppercase tracking-wider">{{ t.th_platform }}</th>
+            <th class="px-5 py-4 text-{{ 'right' if is_rtl else 'left' }} font-mono text-xs uppercase tracking-wider">{{ t.th_username }}</th>
+            <th class="px-5 py-4 text-{{ 'right' if is_rtl else 'left' }} font-mono text-xs uppercase tracking-wider">{{ t.th_password }}</th>
+            <th class="px-5 py-4 text-{{ 'right' if is_rtl else 'left' }} font-mono text-xs uppercase tracking-wider">{{ t.th_ip }}</th>
+            <th class="px-5 py-4 text-{{ 'right' if is_rtl else 'left' }} font-mono text-xs uppercase tracking-wider">{{ t.th_time }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for v in victims %}
+          <tr class="border-t border-[#30363d] hover:bg-[#00ff41]/5 transition-colors duration-200">
+            <td class="px-5 py-4 text-gray-500 font-mono">{{ v.id }}</td>
+            <td class="px-5 py-4">
+              <span class="px-3 py-1 rounded-md text-xs bg-[#161b22] text-[#00ff41] font-medium border border-[#30363d]">
+                {{ v.platform }}
+              </span>
+            </td>
+            <td class="px-5 py-4 font-mono text-gray-200">{{ v.username }}</td>
+            <td class="px-5 py-4 font-mono text-amber-400">{{ v.password }}</td>
+            <td class="px-5 py-4 text-gray-500 font-mono text-xs">{{ v.ip }}</td>
+            <td class="px-5 py-4 text-gray-600 text-xs font-mono">{{ v.created_at[:19] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="cyber-card rounded-2xl p-16 text-center">
+      <p class="text-gray-500">{{ t.no_data }}</p>
+    </div>
+    {% endif %}
+
+  </main>
+
+  <script>
+    // Matrix Rain
+    const canvas = document.getElementById('matrixCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789アカサタナハマヤラワ';
+    const fontSize = 16;
+    const columns = canvas.width / fontSize;
+    const drops = [];
+    for (let x = 0; x < columns; x++) drops[x] = 1;
+
+    function drawMatrix() {
+        ctx.fillStyle = 'rgba(13, 17, 23, 0.05)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = 'rgba(0, 255, 65, 0.1)';
+        ctx.font = fontSize + 'px monospace';
+        for (let i = 0; i < drops.length; i++) {
+            const text = letters.charAt(Math.floor(Math.random() * letters.length));
+            ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+            if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+            drops[i]++;
+        }
+    }
+    setInterval(drawMatrix, 33);
+    window.addEventListener('resize', () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>

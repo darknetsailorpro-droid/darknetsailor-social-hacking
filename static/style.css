@@ -1,0 +1,76 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=Inter:wght@400;600;800&family=Fira+Code:wght@400;500&display=swap');
+
+* { 
+    font-family: 'Inter', 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif; 
+}
+
+body {
+    background-color: #0d1117;
+    color: #c9d1d9;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+}
+
+/* Matrix Canvas - يغطي الخلفية بالكامل */
+#matrixCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -1;
+    opacity: 0.15; /* شفافية احترافية لا تشتت الانتباه */
+    pointer-events: none;
+}
+
+/* التمرير */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #0d1117; }
+::-webkit-scrollbar-thumb { background: #21262d; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #00ff41; }
+
+/* حقول الإدخال */
+input, textarea, select {
+    background-color: #161b22 !important;
+    border: 1px solid #30363d !important;
+    color: #c9d1d9 !important;
+    transition: all 0.3s ease;
+}
+input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: #00ff41 !important;
+    box-shadow: 0 0 15px rgba(0, 255, 65, 0.15) !important;
+}
+
+/* البطاقات */
+.cyber-card {
+    background: rgba(13, 17, 23, 0.85);
+    backdrop-filter: blur(10px);
+    border: 1px solid #30363d;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    transition: all 0.3s ease;
+}
+.cyber-card:hover {
+    border-color: rgba(0, 255, 65, 0.3);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 20px rgba(0, 255, 65, 0.05);
+}
+
+/* الأزرار */
+.btn-primary {
+    background: rgba(0, 255, 65, 0.1);
+    border: 1px solid #00ff41;
+    color: #00ff41;
+    transition: all 0.3s ease;
+    text-shadow: 0 0 10px rgba(0, 255, 65, 0.5);
+}
+.btn-primary:hover {
+    background: rgba(0, 255, 65, 0.2);
+    box-shadow: 0 0 25px rgba(0, 255, 65, 0.3);
+    transform: translateY(-1px);
+}
+
+/* توهج النصوص */
+.text-glow {
+    text-shadow: 0 0 20px rgba(0, 255, 65, 0.4);
+}

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="{{ current_lang }}" dir="{{ 'rtl' if is_rtl else 'ltr' }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NASR-SPY — {{ t.nav_dashboard }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="min-h-screen">
+
+  <!-- Matrix Rain Canvas -->
+  <canvas id="matrixCanvas"></canvas>
+
+  <!-- الترويسة العلوية -->
+  <header class="border-b border-[#30363d] bg-[#0d1117]/80 backdrop-blur-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <!-- التنقل -->
+      <nav class="flex gap-6 text-sm font-medium">
+        <a href="/" class="text-[#00ff41] border-b-2 border-[#00ff41] pb-1 text-glow">{{ t.nav_dashboard }}</a>
+        <a href="/victims" class="text-gray-400 hover:text-[#00ff41] transition">{{ t.nav_victims }}</a>
+      </nav>
+      
+      <!-- اختيار اللغة -->
+      <select onchange="window.location.href='/set_lang/'+this.value" 
+              class="bg-[#161b22] border border-[#30363d] text-[#00ff41] text-sm rounded-lg px-3 py-1.5 focus:border-[#00ff41] cursor-pointer font-mono">
+        <option value="ar" {% if current_lang == 'ar' %}selected{% endif %}>🇸🇦 العربية</option>
+        <option value="fr" {% if current_lang == 'fr' %}selected{% endif %}>🇫🇷 Français</option>
+        <option value="en" {% if current_lang == 'en' %}selected{% endif %}>🇬🇧 English</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-6 py-12 relative z-10">
+    
+    <!-- العنوان الرئيسي في المنتصف (Hero) -->
+    <div class="text-center mb-16">
+      <h1 class="text-5xl md:text-6xl font-extrabold text-white tracking-widest mb-4" style="font-family: 'Inter', sans-serif;">
+        DARKNETSAILOR
+      </h1>
+      <p class="text-2xl md:text-3xl text-[#00ff41] font-bold tracking-wide text-glow" style="font-family: 'Cairo', sans-serif;">
+        {{ t.brand_sub }}
+      </p>
+    </div>
+
+    <!-- المحتوى (الشبكة) -->
+    <div class="grid lg:grid-cols-5 gap-8">
+
+      <!-- العمود الأيمن: التحكم -->
+      <section class="lg:col-span-3 space-y-6">
+
+        <!-- اختيار المنصة -->
+        <div class="cyber-card rounded-2xl p-6 md:p-8">
+          <h2 class="text-lg font-semibold mb-5 flex items-center gap-3 text-white">
+            <span class="w-8 h-8 rounded-lg bg-[#00ff41]/10 text-[#00ff41] flex items-center justify-center text-sm font-bold border border-[#00ff41]/30">1</span>
+            {{ t.step1 }}
+          </h2>
+          <div id="platformGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+            {% for key, cfg in platforms.items() %}
+              <button type="button"
+                      class="platform-btn group relative p-5 rounded-xl border border-[#30363d]
+                             bg-[#161b22] hover:border-[#00ff41] hover:bg-[#0d1117]
+                             transition-all duration-300 text-center flex flex-col items-center justify-center gap-3 overflow-hidden"
+                      data-platform="{{ key }}">
+                
+                <!-- توهج خلفي -->
+                <div class="absolute inset-0 bg-gradient-to-t from-[#00ff41]/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                
+                <!-- اللوغو -->
+                <div class="w-14 h-14 rounded-full flex items-center justify-center bg-[#0d1117] border border-[#30363d] text-2xl group-hover:border-[#00ff41]/50 transition-colors z-10" style="{{ cfg.logo_style }}">
+                  {{ cfg.logo_text }}
+                </div>
+                <!-- الاسم -->
+                <div class="text-sm font-bold text-gray-300 group-hover:text-white z-10">{{ cfg.name }}</div>
+              </button>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- إعدادات الحملة -->
+        <div class="cyber-card rounded-2xl p-6 md:p-8">
+          <h2 class="text-lg font-semibold mb-5 flex items-center gap-3 text-white">
+            <span class="w-8 h-8 rounded-lg bg-[#00ff41]/10 text-[#00ff41] flex items-center justify-center text-sm font-bold border border-[#00ff41]/30">2</span>
+            {{ t.step2 }}
+          </h2>
+          <form id="campaignForm" class="space-y-5">
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div>
+                <label class="block text-sm text-gray-400 mb-1.5">{{ t.sender_name }}</label>
+                <input type="text" name="sender_name" placeholder="{{ t.sender_name_ph }}"
+                       class="w-full rounded-xl px-4 py-3">
+              </div>
+              <div>
+                <label class="block text-sm text-gray-400 mb-1.5">{{ t.sender_email }}</label>
+                <input type="email" name="sender_email" placeholder="{{ t.sender_email_ph }}"
+                       class="w-full rounded-xl px-4 py-3">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm text-gray-400 mb-1.5">{{ t.landing_url }}</label>
+              <input type="text" name="landing_url" placeholder="{{ t.landing_url_ph }}"
+                     class="w-full rounded-xl px-4 py-3 font-mono text-sm">
+              <p class="text-xs text-gray-500 mt-1.5">{{ t.landing_url_hint }}</p>
+            </div>
+
+            <div>
+              <label class="block text-sm text-gray-400 mb-1.5">{{ t.custom_msg }}</label>
+              <textarea name="custom_message" rows="3" placeholder="{{ t.custom_msg_ph }}"
+                        class="w-full rounded-xl px-4 py-3 text-sm leading-relaxed"></textarea>
+              <p class="text-xs text-gray-500 mt-1.5">{{ t.custom_msg_hint }}</p>
+            </div>
+
+            <div>
+              <label class="block text-sm text-gray-400 mb-1.5">{{ t.recipients }}</label>
+              <textarea name="recipients" rows="5" placeholder="{{ t.recipients_ph }}"
+                        class="w-full rounded-xl px-4 py-3 font-mono text-sm"></textarea>
+            </div>
+
+            <button type="submit"
+                    class="w-full btn-primary font-bold py-3.5 rounded-xl text-lg">
+              {{ t.btn_send }}
+            </button>
+          </form>
+        </div>
+
+      </section>
+
+      <!-- العمود الأيسر: المعاينة -->
+      <aside class="lg:col-span-2 space-y-6">
+        <div class="cyber-card rounded-2xl p-6 md:p-8 sticky top-24">
+          <h2 class="text-lg font-semibold mb-4 text-white">{{ t.preview }}</h2>
+          <div id="preview" class="rounded-xl overflow-hidden bg-[#0d1117] border border-[#30363d] min-h-[300px] flex items-center justify-center text-center p-6">
+            <p class="text-gray-500 text-sm">{{ t.preview_ph }}</p>
+          </div>
+          <div id="statusBox" class="mt-4 hidden rounded-xl p-4 text-sm border"></div>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <script>
+    // ===== Matrix Rain Effect =====
+    const canvas = document.getElementById('matrixCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789アカサタナハマヤラワ';
+    const fontSize = 16;
+    const columns = canvas.width / fontSize;
+    const drops = [];
+    for (let x = 0; x < columns; x++) drops[x] = 1;
+
+    function drawMatrix() {
+        ctx.fillStyle = 'rgba(13, 17, 23, 0.05)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = 'rgba(0, 255, 65, 0.1)'; // #00ff41 at 10% opacity
+        ctx.font = fontSize + 'px monospace';
+        for (let i = 0; i < drops.length; i++) {
+            const text = letters.charAt(Math.floor(Math.random() * letters.length));
+            ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+            if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+            drops[i]++;
+        }
+    }
+    setInterval(drawMatrix, 33);
+    window.addEventListener('resize', () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    });
+
+    // ===== القوالب والمنطق =====
+    const t = {
+      alert: "{{ t.alert_warning }}",
+      cta_google: "{{ platforms.google.cta[current_lang] }}",
+      cta_facebook: "{{ platforms.facebook.cta[current_lang] }}",
+      cta_instagram: "{{ platforms.instagram.cta[current_lang] }}",
+      cta_youtube: "{{ platforms.youtube.cta[current_lang] }}",
+      cta_twitter: "{{ platforms.twitter.cta[current_lang] }}",
+      cta_tiktok: "{{ platforms.tiktok.cta[current_lang] }}",
+      email_alert: "{{ t.email_alert_title }}"
+    };
+    
+    const pData = {
+      google: { color:'#1a73e8', name:'Google', logo:'G', alert:'{{ platforms.google.alert[current_lang] }}' },
+      facebook: { color:'#1877f2', name:'Facebook', logo:'f', alert:'{{ platforms.facebook.alert[current_lang] }}' },
+      instagram: { color:'#e1306c', name:'Instagram', logo:'IG', alert:'{{ platforms.instagram.alert[current_lang] }}' },
+      youtube: { color:'#ff0000', name:'YouTube', logo:'▶', alert:'{{ platforms.youtube.alert[current_lang] }}' },
+      twitter: { color:'#000000', name:'X', logo:'𝕏', alert:'{{ platforms.twitter.alert[current_lang] }}' },
+      tiktok: { color:'#000000', name:'TikTok', logo:'♪', alert:'{{ platforms.tiktok.alert[current_lang] }}' },
+    };
+
+    let selectedPlatform = null;
+
+    document.querySelectorAll('.platform-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.platform-btn').forEach(b => {
+          b.classList.remove('border-[#00ff41]', 'bg-[#0d1117]');
+        });
+        btn.classList.add('border-[#00ff41]', 'bg-[#0d1117]');
+        selectedPlatform = btn.dataset.platform;
+        updatePreview(selectedPlatform);
+      });
+    });
+
+    function updatePreview(platform) {
+      const cfg = pData[platform];
+      if (!cfg) return;
+      
+      const cta = t['cta_' + platform];
+
+      document.getElementById('preview').innerHTML = `
+        <div class="w-full text-{{ 'right' if is_rtl else 'left' }}">
+          <div style="background:${cfg.color}; padding:14px 20px; color:#fff; font-weight:600; display:flex; align-items:center; gap:10px;">
+            <span style="font-size:20px; background:#fff; color:${cfg.color}; width:32px; height:32px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; font-weight:bold;">${cfg.logo}</span>
+            <span>${cfg.name}</span>
+          </div>
+          <div style="padding:22px 20px; background:#161b22;">
+            <h3 style="font-weight:700; margin:0 0 12px; color:#c9d1d9; font-size:18px;">${t.email_alert}</h3>
+            <p style="color:#8b949e; font-size:13px; line-height:1.6; margin:0 0 16px;">${cfg.alert}</p>
+            <div style="background:#451a03; border-{{ 'right' if is_rtl else 'left' }}:4px solid #f59e0b; padding:10px 14px; border-radius:6px; font-size:12px; color:#fcd34d; font-weight:600; margin-bottom:16px;">
+              ⚠ ${t.alert}
+            </div>
+            <a href="#" style="display:block; background:${cfg.color}; color:#fff; text-align:center; padding:10px; border-radius:6px; text-decoration:none; font-weight:600; font-size:13px;">
+              ${cta}
+            </a>
+          </div>
+        </div>`;
+    }
+
+    document.getElementById('campaignForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const statusBox = document.getElementById('statusBox');
+      if (!selectedPlatform) {
+        statusBox.className = 'mt-4 rounded-xl p-4 text-sm bg-red-900/20 text-red-400 border border-red-900/50';
+        statusBox.textContent = '⚠ Select a platform';
+        statusBox.classList.remove('hidden');
+        return;
+      }
+      const fd = new FormData(e.target);
+      fd.append('platform', selectedPlatform);
+
+      statusBox.className = 'mt-4 rounded-xl p-4 text-sm bg-[#00ff41]/10 text-[#00ff41] border border-[#00ff41]/30';
+      statusBox.textContent = '⏳ Sending...';
+      statusBox.classList.remove('hidden');
+
+      try {
+        const res = await fetch('/send_campaign', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (data.ok) {
+          statusBox.className = 'mt-4 rounded-xl p-4 text-sm bg-[#00ff41]/10 text-[#00ff41] border border-[#00ff41]/40 shadow-[0_0_15px_rgba(0,255,65,0.2)]';
+          statusBox.innerHTML = `✓ Sent: ${data.sent}${data.failed ? ` | Failed: ${data.failed}` : ''}<br><span class="text-xs opacity-70 font-mono break-all">${data.landing}</span>`;
+        } else {
+          statusBox.className = 'mt-4 rounded-xl p-4 text-sm bg-red-900/20 text-red-400 border border-red-900/50';
+          statusBox.textContent = '✗ ' + (data.error || 'Error');
+        }
+      } catch (err) {
+        statusBox.className = 'mt-4 rounded-xl p-4 text-sm bg-red-900/20 text-red-400 border border-red-900/50';
+        statusBox.textContent = '✗ ' + err.message;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+cat > .gitignore << 'EOF'
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.so
+
+# ===== Virtual Environment =====
+venv/
+.venv/
+env/
+
+# ===== Secrets =====
+.env
+.env.local
+*.env
+
+# ===== Database (local only) =====
+*.db
+nasr_spy.db
+
+# ===== OS Files =====
+.DS_Store
+Thumbs.db
+
+# ===== Logs & Output =====
+*.log
+*.csv
+logs/
+results/
+output/
+EOF
